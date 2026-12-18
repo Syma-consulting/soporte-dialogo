@@ -1,0 +1,11 @@
+import { demoTickets, demoMessages } from '@/lib/demo';
+import type { Ticket, Estado, Mensaje, Borrador, TipoCorreo } from '@/types/ticket';
+const urls = { list:process.env.NEXT_PUBLIC_TICKETS_URL, update:process.env.NEXT_PUBLIC_TICKET_UPDATE_URL, conversation:process.env.NEXT_PUBLIC_CONVERSACION_URL, draft:process.env.NEXT_PUBLIC_BORRADOR_URL };
+export const isDemo = !urls.list;
+function required(url:string|undefined){ if(!url) throw new Error('Webhook no configurado.'); return url; }
+async function request(url:string,body?:object){ const response=await fetch(url,{cache:'no-store',...(body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})}); if(!response.ok) throw new Error(`Error HTTP ${response.status}`); return response; }
+function array<T>(data:unknown, key:string):T[]{ if(Array.isArray(data)) return data as T[]; if(data && typeof data==='object'){const record=data as Record<string,unknown>; const value=record[key]??record.data; if(Array.isArray(value))return value as T[];} throw new Error('Formato de respuesta inesperado'); }
+export async function listTickets():Promise<Ticket[]>{return isDemo?demoTickets.map(t=>({...t})):array<Ticket>(await (await request(required(urls.list))).json(),'tickets');}
+export async function updateTicket(numero:string,estado:Estado){if(!isDemo) await request(required(urls.update),{numero,estado});}
+export async function getConversation(t:Ticket):Promise<Mensaje[]>{if(isDemo)return demoMessages(t); const url=new URL(required(urls.conversation));url.searchParams.set('session_id',t.session_id);return array<Mensaje>(await (await request(url.toString())).json(),'mensajes');}
+export async function getDraft(t:Ticket,tipo:TipoCorreo):Promise<Borrador>{if(isDemo)return {asunto:`Caso ${t.numero}: ${tipo==='resuelto'?'resuelto':'solicitud de información'}`,cuerpo:`Hola ${t.usuario_nombre}:\n\n${tipo==='resuelto'?'Confirmamos que su caso ha sido resuelto. Por favor, vuelva a intentarlo.':'Para revisar su caso, envíenos más detalles y una captura del problema.'}\n\nSaludos,\nEquipo de soporte`};const data=await (await request(required(urls.draft),{numero:t.numero,tipo_correo:tipo})).json();if(typeof data.asunto!=='string'||typeof data.cuerpo!=='string')throw new Error('Borrador inválido');return data;}

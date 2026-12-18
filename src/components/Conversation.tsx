@@ -1,0 +1,6 @@
+'use client';
+import {useEffect,useState} from 'react';
+import {getConversation} from '@/services/tickets';
+import {formatDate} from '@/lib/format';
+import type {Ticket,Mensaje} from '@/types/ticket';
+export default function Conversation({ticket}:{ticket:Ticket}){const [messages,setMessages]=useState<Mensaje[]>([]);const [loading,setLoading]=useState(true);const [error,setError]=useState('');useEffect(()=>{let active=true;getConversation(ticket).then(m=>{if(active)setMessages(m)}).catch(e=>{if(active)setError(e.message)}).finally(()=>{if(active)setLoading(false)});return()=>{active=false}},[ticket]);return <div className="space-y-4"><p className="text-sm text-slate-500">Historial de la sesión</p>{loading?<p>Cargando…</p>:error?<p role="alert" className="text-red-700">{error}</p>:messages.length?messages.map((m,i)=><div key={i} className={`flex ${m.rol==='usuario'?'justify-end':''}`}><div className={`max-w-[85%] rounded-xl p-3 whitespace-pre-wrap ${m.rol==='usuario'?'bg-navy text-white':'bg-slate-100'}`}>{m.texto}<div className="mt-2 text-xs opacity-70">{m.rol==='usuario'?ticket.usuario_nombre:'Asistente'} · {formatDate(m.fecha)}</div></div></div>):<p>No hay mensajes guardados.</p>}</div>}
