@@ -124,6 +124,7 @@ export async function getDraft(
 
   export async function sendEmail(
   numero: string,
+  to: string,
   asunto: string,
   cuerpo: string
 ): Promise<void> {
@@ -135,6 +136,7 @@ export async function getDraft(
     'enviar_correo',
     {
       numero,
+      to,
       asunto,
       cuerpo
     }
@@ -144,4 +146,3 @@ export async function getDraft(
     throw new Error('No se pudo enviar el correo');
   }
 }
-

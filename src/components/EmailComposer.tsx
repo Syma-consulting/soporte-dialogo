@@ -11,8 +11,9 @@ export default function EmailComposer({ ticket }: { ticket: Ticket }) {
   const [sent, setSent] = useState(false);
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
+  const [to, setTo] = useState(ticket.usuario_correo || '');
 
-  const to = ticket.usuario_correo || '';
+  const validEmail = /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(to.trim());
 
   async function generate(tipo: TipoCorreo) {
     setBusy(true);
@@ -40,8 +41,13 @@ export default function EmailComposer({ ticket }: { ticket: Ticket }) {
       return;
     }
 
+    if (!validEmail) {
+      setError('Ingresa un correo electrónico válido.');
+      return;
+    }
+
     const confirmed = window.confirm(
-      `¿Confirmas el envío del correo a ${to}?`
+      `¿Confirmas el envío del correo a ${to.trim()}?`
     );
 
     if (!confirmed) return;
@@ -53,6 +59,7 @@ export default function EmailComposer({ ticket }: { ticket: Ticket }) {
     try {
       await sendEmail(
         ticket.numero,
+        to.trim(),
         draft.asunto,
         draft.cuerpo
       );
@@ -155,10 +162,16 @@ export default function EmailComposer({ ticket }: { ticket: Ticket }) {
           <label className="block text-sm">
             Para
             <input
-              className="control block w-full mt-1 bg-slate-50"
+              type="email"
+              className="control block w-full mt-1"
               value={to}
-              readOnly
+              placeholder="correo@ejemplo.com"
+              disabled={sending || sent}
+              onChange={e => setTo(e.target.value)}
             />
+            <span className="text-xs text-slate-500">
+              Puedes modificar el correo sugerido del ticket.
+            </span>
           </label>
 
           <label className="block text-sm">
@@ -199,7 +212,7 @@ export default function EmailComposer({ ticket }: { ticket: Ticket }) {
                 sending ||
                 sent ||
                 isDemo ||
-                !to.trim() ||
+                !validEmail ||
                 !draft.asunto.trim() ||
                 !draft.cuerpo.trim()
               }
