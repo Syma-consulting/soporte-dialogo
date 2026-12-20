@@ -133,12 +133,12 @@ export async function getDraft(
   }
 
   const data = await requestApi<{ success: boolean }>(
-    'enviar_correo',
+  'enviar_correo',
     {
-      numero,
-      to,
-      asunto,
-      cuerpo
+        numero,
+        to,
+        asunto,
+        cuerpo
     }
   );
 

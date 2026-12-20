@@ -62,7 +62,7 @@ export default function EmailComposer({ ticket }: { ticket: Ticket }) {
         to.trim(),
         draft.asunto,
         draft.cuerpo
-      );
+        );
 
       setSent(true);
       setNotice('Correo enviado correctamente.');
