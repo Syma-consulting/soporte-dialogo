@@ -119,4 +119,29 @@ export async function getDraft(
   }
 
   return data;
+
 }
+
+  export async function sendEmail(
+  numero: string,
+  asunto: string,
+  cuerpo: string
+): Promise<void> {
+  if (isDemo) {
+    throw new Error('Envío no disponible en modo demo');
+  }
+
+  const data = await requestApi<{ success: boolean }>(
+    'enviar_correo',
+    {
+      numero,
+      asunto,
+      cuerpo
+    }
+  );
+
+  if (!data.success) {
+    throw new Error('No se pudo enviar el correo');
+  }
+}
+
