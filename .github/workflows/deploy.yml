@@ -46,6 +46,7 @@ jobs:
         run: pnpm build
         env:
           NEXT_PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          NEXT_PUBLIC_TICKETS_URL: ${{ vars.NEXT_PUBLIC_TICKETS_URL }}
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
