@@ -91,43 +91,62 @@ export default function EmailComposer({ ticket }: { ticket: Ticket }) {
 
   return (
     <div className="space-y-4">
+      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-4">
+        <div className="space-y-1">
+            <h3 className="text-sm font-semibold text-slate-900">
+            Redacción de correo
+            </h3>
+            <p className="text-sm text-slate-500">
+            {isDemo
+                ? 'Borradores simulados.'
+                : 'Borrador generado mediante Claude.'}{' '}
+            Elige una acción para generar una propuesta de correo y luego revísala antes de enviarla.
+            </p>
+        </div>
 
-      <p className="text-sm text-slate-500">
-        {isDemo
-          ? 'Borradores simulados.'
-          : 'Borrador generado mediante n8n y Claude.'}
-        {' '}Revisa el contenido antes de enviarlo.
-      </p>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <button
+            type="button"
+            className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-left transition hover:border-slate-300 hover:bg-slate-100 disabled:opacity-50 disabled:cursor-not-allowed"
+            disabled={busy || sending || ticket.estado !== 'resuelto'}
+            onClick={() => generate('resuelto')}
+            >
+            <div className="font-medium text-slate-900">
+                Avisar que está resuelto
+            </div>
+            <div className="mt-1 text-xs text-slate-500">
+                Genera un correo para informar que el caso ya fue resuelto.
+            </div>
+            </button>
 
-      <div className="grid grid-cols-2 gap-3">
-        <button
-          className="control text-left"
-          disabled={busy || sending || ticket.estado !== 'resuelto'}
-          onClick={() => generate('resuelto')}
-        >
-          Avisar que está resuelto
-        </button>
+            <button
+            type="button"
+            className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-left transition hover:border-slate-300 hover:bg-slate-100 disabled:opacity-50 disabled:cursor-not-allowed"
+            disabled={busy || sending}
+            onClick={() => generate('detalle')}
+            >
+            <div className="font-medium text-slate-900">
+                Pedir más detalle
+            </div>
+            <div className="mt-1 text-xs text-slate-500">
+                Genera un correo solicitando información adicional al usuario.
+            </div>
+            </button>
+        </div>
 
-        <button
-          className="control text-left"
-          disabled={busy || sending}
-          onClick={() => generate('detalle')}
-        >
-          Pedir más detalle
-        </button>
-      </div>
+        {ticket.estado !== 'resuelto' && (
+            <div className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-700">
+            Marca el caso como <span className="font-semibold">resuelto</span> para habilitar ese borrador.
+            </div>
+        )}
 
-      {ticket.estado !== 'resuelto' && (
-        <p className="text-xs text-slate-500">
-          Marca el caso como resuelto para habilitar ese borrador.
-        </p>
-      )}
-
-      {busy && (
-        <p className="text-sm text-slate-500">
-          Redactando correo…
-        </p>
-      )}
+        {busy && (
+            <div className="flex items-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
+            <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+            Redactando correo…
+            </div>
+        )}
+        </div>
 
       {error && (
         <div
@@ -207,23 +226,38 @@ export default function EmailComposer({ ticket }: { ticket: Ticket }) {
           <div className="flex flex-wrap gap-2">
 
             <button
-              className="primary disabled:opacity-50 disabled:cursor-not-allowed"
-              disabled={
-                sending ||
-                sent ||
-                isDemo ||
-                !validEmail ||
-                !draft.asunto.trim() ||
-                !draft.cuerpo.trim()
-              }
-              onClick={handleSend}
-            >
-              {sending
-                ? 'Enviando correo…'
-                : sent
-                  ? 'Correo enviado'
-                  : 'Enviar correo'}
-            </button>
+                className={`primary inline-flex items-center justify-center gap-2
+                    transition-all duration-300 disabled:cursor-not-allowed
+                    ${sent
+                    ? '!bg-green-600 !border-green-600 !text-white'
+                    : sending
+                        ? 'opacity-70'
+                        : ''
+                    }`}
+                disabled={
+                    sending ||
+                    sent ||
+                    isDemo ||
+                    !validEmail ||
+                    !draft.asunto.trim() ||
+                    !draft.cuerpo.trim()
+                }
+                onClick={handleSend}
+                >
+                {sending ? (
+                    <>
+                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                    Enviando correo...
+                    </>
+                ) : sent ? (
+                    <>
+                    <span>✓</span>
+                    Correo enviado
+                    </>
+                ) : (
+                    'Enviar correo'
+                )}
+                </button>
 
             <button
               className="control"
